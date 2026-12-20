@@ -1,0 +1,23 @@
+{
+  "UserPromptSubmit": [
+    {
+      "hooks": [
+        {
+          "type": "command",
+          "command": "snovir hook devin"
+        }
+      ]
+    }
+  ],
+  "PostToolUse": [
+    {
+      "matcher": "^(skill|read)$",
+      "hooks": [
+        {
+          "type": "command",
+          "command": "snovir hook devin"
+        }
+      ]
+    }
+  ]
+}

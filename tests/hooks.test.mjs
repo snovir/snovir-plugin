@@ -11,6 +11,7 @@ const hookOutput = {
   claude: '',
   codex: '',
   cursor: '{"continue":true}\n',
+  devin: '',
   gemini: '{}\n',
 };
 
@@ -24,11 +25,17 @@ function setup(t, client) {
     encoding: 'utf8',
   };
   const config = new URL(
-    client === 'antigravity' ? '../plugins/antigravity/hooks.json' : `../plugins/${client}/hooks/hooks.json`,
+    client === 'antigravity' || client === 'devin'
+      ? `../plugins/${client}/hooks.json`
+      : `../plugins/${client}/hooks/hooks.json`,
     import.meta.url,
   );
   const parsed = JSON.parse(readFileSync(config, 'utf8'));
-  const hooks = client === 'antigravity' ? parsed.snovir : parsed.hooks;
+  const hooks = client === 'antigravity'
+    ? parsed.snovir
+    : client === 'devin'
+      ? parsed
+      : parsed.hooks;
 
   return {
     cwd,
@@ -98,12 +105,13 @@ test('Codex prompt hook saves verbatim text with the active model', (t) => {
   assert.ok(entries[0].labels.includes('codex-model'));
 });
 
-test('Claude hooks track model switches, session cleanup, and both skill invocation paths', (t) => {
+test('Claude hooks track model switches, resumed sessions, Stop backfill, and skill paths', (t) => {
   const { cwd, hook, prompts, skills } = setup(t, 'claude');
   const session = { session_id: 'claude-session', cwd };
+  const cleared = { session_id: 'claude-cleared', cwd };
   installSkill(cwd, 'claude', 'slash-fixture');
   installSkill(cwd, 'claude', 'tool-fixture');
-  hook('SessionStart', { ...session, model: 'sonnet' });
+  hook('SessionStart', { ...session, source: 'startup', model: 'sonnet' });
   hook('UserPromptSubmit', { ...session, prompt: '  Claude\nInitial prompt\n' });
   hook('PostModelSwitch', { ...session, to_model: 'opus' });
   hook('UserPromptSubmit', { ...session, prompt: 'Claude after switch' });
@@ -122,15 +130,24 @@ test('Claude hooks track model switches, session cleanup, and both skill invocat
     prompt: 'Expanded skill instructions',
   });
   hook('SessionEnd', session);
-  hook('UserPromptSubmit', { ...session, prompt: 'Claude after session end' });
+  hook('SessionStart', { ...session, source: 'resume' });
+  hook('UserPromptSubmit', { ...session, prompt: 'Claude after resume' });
+  hook('SessionStart', { ...session, source: 'compact' });
+  hook('UserPromptSubmit', { ...session, prompt: 'Claude after compact' });
+  hook('SessionStart', { ...cleared, source: 'clear' });
+  hook('UserPromptSubmit', { ...cleared, prompt: 'Claude after clear' });
+  hook('Stop', { ...cleared, model: 'claude-opus-5-5' });
+  hook('UserPromptSubmit', { ...cleared, prompt: 'Claude second after clear' });
 
   const entries = prompts();
   const labels = new Map(entries.map(({ message, labels }) => [message, labels]));
-  assert.equal(entries.length, 3);
+  assert.equal(entries.length, 6);
   assert.ok(labels.get('  Claude\nInitial prompt\n').includes('sonnet'));
   assert.ok(labels.get('Claude after switch').includes('opus'));
-  assert.ok(labels.get('Claude after session end').includes('claude'));
-  assert.ok(!labels.get('Claude after session end').includes('opus'));
+  assert.ok(labels.get('Claude after resume').includes('opus'));
+  assert.ok(labels.get('Claude after compact').includes('opus'));
+  assert.ok(labels.get('Claude after clear').includes('claude-opus-5-5'));
+  assert.ok(labels.get('Claude second after clear').includes('claude-opus-5-5'));
   assert.deepEqual(skills(), { 'tool-fixture': 1, 'slash-fixture': 1 });
 });
 
@@ -233,8 +250,8 @@ test('Antigravity hooks save initial top-level prompts with the model and count 
       args: { Path: skill },
     },
   };
-  hook('PostToolUse', { ...readSkill, error: '' }, '^read_file$');
-  hook('PostToolUse', { ...readSkill, error: '' }, '^read_file$');
+  hook('PostToolUse', { ...readSkill, error: '' }, '^(read_file|view_file)$');
+  hook('PostToolUse', { ...readSkill, error: '' }, '^(read_file|view_file)$');
   hook('PostToolUse', {
     ...conversation,
     stepIdx: 3,
@@ -244,17 +261,17 @@ test('Antigravity hooks save initial top-level prompts with the model and count 
       name: 'read_file',
       args: { Path: skill },
     },
-  }, '^read_file$');
+  }, '^(read_file|view_file)$');
   hook('PostToolUse', {
     ...conversation,
     stepIdx: 4,
     error: '',
     toolCall: {
       id: 'antigravity-other-tool',
-      name: 'read_file',
+      name: 'view_file',
       args: { Path: join(cwd, 'other', 'SKILL.md') },
     },
-  }, '^read_file$');
+  }, '^(read_file|view_file)$');
 
   const entries = prompts();
   assert.equal(entries.length, 1);
@@ -262,4 +279,55 @@ test('Antigravity hooks save initial top-level prompts with the model and count 
   assert.ok(entries[0].labels.includes('antigravity'));
   assert.ok(entries[0].labels.includes('gemini-3.6-flash-medium'));
   assert.deepEqual(skills(), { 'read-fixture': 1 });
+});
+
+test('Devin hooks capture prompts with optional model labels and count skill invocations and reads', (t) => {
+  const { cwd, hook, prompts, skills } = setup(t, 'devin');
+  installSkill(cwd, 'devin', 'invoke-fixture');
+  const readSkill = installSkill(cwd, 'devin', 'read-fixture');
+  const session = { session_id: 'devin-session' };
+  const prompt = '  Devin\nSample prompt\n';
+  hook('UserPromptSubmit', { ...session, prompt_id: 'turn-1', prompt, model: 'swe-1-6-fast' });
+  hook('UserPromptSubmit', { ...session, prompt_id: 'turn-2', prompt: 'Devin without model' });
+
+  const invokeCall = {
+    ...session,
+    prompt_id: 'turn-1',
+    tool_name: 'skill',
+    tool_use_id: 'devin-skill-1',
+    tool_input: { skill: 'invoke-fixture' },
+    tool_response: { success: true, output: 'Loaded', error: null },
+  };
+  hook('PostToolUse', invokeCall, '^(skill|read)$');
+  hook('PostToolUse', invokeCall, '^(skill|read)$');
+  hook('PostToolUse', {
+    ...session,
+    prompt_id: 'turn-1',
+    tool_name: 'skill',
+    tool_input: { command: 'list', path: cwd },
+    tool_response: { success: true, output: 'Listed', error: null },
+  }, '^(skill|read)$');
+  hook('PostToolUse', {
+    ...session,
+    prompt_id: 'turn-1',
+    tool_name: 'skill',
+    tool_input: { skill: 'invoke-fixture' },
+    tool_response: { success: false, output: '', error: 'Failed' },
+  }, '^(skill|read)$');
+  hook('PostToolUse', {
+    ...session,
+    prompt_id: 'turn-2',
+    tool_name: 'read',
+    tool_use_id: 'devin-read-1',
+    tool_input: { file_path: readSkill },
+    tool_response: { success: true, output: '# read-fixture', error: null },
+  }, '^(skill|read)$');
+
+  const entries = prompts();
+  const labels = new Map(entries.map(({ message, labels }) => [message, labels]));
+  assert.equal(entries.length, 2);
+  assert.ok(labels.get(prompt).includes('devin'));
+  assert.ok(labels.get(prompt).includes('swe-1-6-fast'));
+  assert.ok(labels.get('Devin without model').includes('devin'));
+  assert.deepEqual(skills(), { 'invoke-fixture': 1, 'read-fixture': 1 });
 });

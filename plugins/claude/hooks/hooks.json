@@ -40,6 +40,16 @@
         ]
       }
     ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "snovir hook claude"
+          }
+        ]
+      }
+    ],
     "PostToolUse": [
       {
         "matcher": "^Skill$",

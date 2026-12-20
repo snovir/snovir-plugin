@@ -8,7 +8,7 @@
     ],
     "PostToolUse": [
       {
-        "matcher": "^read_file$",
+        "matcher": "^(read_file|view_file)$",
         "hooks": [
           {
             "type": "command",

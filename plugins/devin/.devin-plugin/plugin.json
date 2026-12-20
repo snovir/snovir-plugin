@@ -1,0 +1,9 @@
+{
+  "name": "snovir",
+  "version": "0.1.0",
+  "description": "Save Devin prompts to your local prompt history.",
+  "author": {
+    "name": "snovir"
+  },
+  "repository": "https://github.com/snovir/snovir-plugin"
+}
