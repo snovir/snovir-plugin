@@ -3,13 +3,13 @@
   "hooks": {
     "beforeSubmitPrompt": [
       {
-        "command": "local-prompts hook cursor"
+        "command": "snovir hook cursor"
       }
     ],
     "postToolUse": [
       {
         "matcher": "^(Read|read|read_file)$",
-        "command": "local-prompts hook cursor"
+        "command": "snovir hook cursor"
       }
     ]
   }

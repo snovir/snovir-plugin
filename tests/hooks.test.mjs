@@ -15,12 +15,12 @@ const hookOutput = {
 };
 
 function setup(t, client) {
-  const cwd = mkdtempSync(join(tmpdir(), 'local-prompts-pkg-'));
+  const cwd = mkdtempSync(join(tmpdir(), 'snovir-plugin-'));
   t.after(() => rmSync(cwd, { recursive: true, force: true }));
   const path = join(cwd, 'prompts.db');
   const options = {
     cwd,
-    env: { ...process.env, HOME: cwd, USERPROFILE: cwd, LOCAL_PROMPTS_DB: path },
+    env: { ...process.env, HOME: cwd, USERPROFILE: cwd, SNOVIR_DB: path },
     encoding: 'utf8',
   };
   const config = new URL(
@@ -28,7 +28,7 @@ function setup(t, client) {
     import.meta.url,
   );
   const parsed = JSON.parse(readFileSync(config, 'utf8'));
-  const hooks = client === 'antigravity' ? parsed['local-prompts'] : parsed.hooks;
+  const hooks = client === 'antigravity' ? parsed.snovir : parsed.hooks;
 
   return {
     cwd,
@@ -61,7 +61,7 @@ function setup(t, client) {
       assert.equal(result.stdout, hookOutput[client]);
     },
     prompts() {
-      const result = spawnSync('local-prompts', ['list', '--json'], options);
+      const result = spawnSync('snovir', ['list', '--json'], options);
       assert.equal(result.status, 0, result.error?.message ?? result.stderr);
       return JSON.parse(result.stdout);
     },

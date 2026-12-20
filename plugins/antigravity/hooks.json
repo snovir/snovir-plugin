@@ -1,9 +1,9 @@
 {
-  "local-prompts": {
+  "snovir": {
     "PreInvocation": [
       {
         "type": "command",
-        "command": "local-prompts hook antigravity"
+        "command": "snovir hook antigravity"
       }
     ],
     "PostToolUse": [
@@ -12,7 +12,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "local-prompts hook antigravity"
+            "command": "snovir hook antigravity"
           }
         ]
       }

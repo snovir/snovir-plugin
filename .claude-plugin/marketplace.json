@@ -1,12 +1,12 @@
 {
-  "name": "local-prompts",
+  "name": "snovir",
   "description": "Capture Claude Code prompts in your local prompt history.",
   "owner": {
-    "name": "halkin-dev"
+    "name": "snovir"
   },
   "plugins": [
     {
-      "name": "local-prompts",
+      "name": "snovir",
       "source": "./plugins/claude"
     }
   ]

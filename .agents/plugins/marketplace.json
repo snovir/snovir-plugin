@@ -1,11 +1,11 @@
 {
-  "name": "local-prompts",
+  "name": "snovir",
   "interface": {
-    "displayName": "Local Prompts"
+    "displayName": "Snovir"
   },
   "plugins": [
     {
-      "name": "local-prompts",
+      "name": "snovir",
       "source": {
         "source": "local",
         "path": "./plugins/codex"

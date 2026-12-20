@@ -1,5 +1,5 @@
 {
-  "name": "local-prompts",
+  "name": "snovir",
   "version": "0.1.0",
   "description": "Save Gemini CLI prompts to your local prompt history."
 }

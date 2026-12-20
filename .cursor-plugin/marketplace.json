@@ -1,11 +1,11 @@
 {
-  "name": "local-prompts",
+  "name": "snovir",
   "owner": {
-    "name": "halkin-dev"
+    "name": "snovir"
   },
   "plugins": [
     {
-      "name": "local-prompts",
+      "name": "snovir",
       "source": "plugins/cursor"
     }
   ]

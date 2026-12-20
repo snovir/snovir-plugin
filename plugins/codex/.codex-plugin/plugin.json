@@ -1,13 +1,13 @@
 {
-  "name": "local-prompts",
+  "name": "snovir",
   "version": "0.1.0",
   "description": "Save Codex prompts to your local prompt history.",
   "author": {
-    "name": "halkin-dev"
+    "name": "snovir"
   },
-  "repository": "https://github.com/halkin-dev/local-prompts-pkg",
+  "repository": "https://github.com/snovir/snovir-plugin",
   "interface": {
-    "displayName": "Local Prompts",
+    "displayName": "Snovir",
     "shortDescription": "Save Codex prompts to your local history."
   },
   "hooks": "./hooks/hooks.json"

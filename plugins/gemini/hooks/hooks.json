@@ -4,9 +4,9 @@
       {
         "hooks": [
           {
-            "name": "local-prompts-capture",
+            "name": "snovir-capture",
             "type": "command",
-            "command": "local-prompts hook gemini"
+            "command": "snovir hook gemini"
           }
         ]
       }
@@ -15,9 +15,9 @@
       {
         "hooks": [
           {
-            "name": "local-prompts-beforemodel",
+            "name": "snovir-beforemodel",
             "type": "command",
-            "command": "local-prompts hook gemini"
+            "command": "snovir hook gemini"
           }
         ]
       }
@@ -26,9 +26,9 @@
       {
         "hooks": [
           {
-            "name": "local-prompts-afteragent",
+            "name": "snovir-afteragent",
             "type": "command",
-            "command": "local-prompts hook gemini"
+            "command": "snovir hook gemini"
           }
         ]
       }
@@ -37,9 +37,9 @@
       {
         "hooks": [
           {
-            "name": "local-prompts-sessionend",
+            "name": "snovir-sessionend",
             "type": "command",
-            "command": "local-prompts hook gemini"
+            "command": "snovir hook gemini"
           }
         ]
       }
@@ -49,9 +49,9 @@
         "matcher": "^activate_skill$",
         "hooks": [
           {
-            "name": "local-prompts-aftertool",
+            "name": "snovir-aftertool",
             "type": "command",
-            "command": "local-prompts hook gemini"
+            "command": "snovir hook gemini"
           }
         ]
       }
