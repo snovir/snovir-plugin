@@ -1,0 +1,10 @@
+{
+  "name": "snovir",
+  "version": "0.1.0",
+  "description": "Save GitHub Copilot prompts to your local prompt history.",
+  "author": {
+    "name": "snovir"
+  },
+  "repository": "https://github.com/snovir/snovir-plugin",
+  "hooks": "hooks/hooks.json"
+}

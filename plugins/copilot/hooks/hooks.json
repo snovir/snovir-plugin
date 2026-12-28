@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "hooks": {
+    "userPromptSubmitted": [
+      {
+        "type": "command",
+        "bash": "snovir hook copilot",
+        "powershell": "snovir hook copilot"
+      }
+    ],
+    "postToolUse": [
+      {
+        "type": "command",
+        "bash": "snovir hook copilot",
+        "powershell": "snovir hook copilot"
+      }
+    ]
+  }
+}

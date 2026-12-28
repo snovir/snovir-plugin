@@ -1,0 +1,14 @@
+{
+  "name": "snovir",
+  "owner": {
+    "name": "snovir"
+  },
+  "plugins": [
+    {
+      "name": "snovir",
+      "description": "Save GitHub Copilot prompts to your local prompt history.",
+      "source": "./plugins/copilot",
+      "version": "0.1.0"
+    }
+  ]
+}

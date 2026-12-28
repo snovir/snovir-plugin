@@ -52,6 +52,14 @@ devin plugins install snovir/snovir-plugin#plugins/devin
 
 Approve the plugin when prompted and start a new Devin session. [Devin plugins](https://docs.devin.ai/cli/extensibility/plugins/overview)
 
+### GitHub Copilot CLI
+
+```sh
+copilot plugin marketplace add snovir/snovir-plugin && copilot plugin install snovir/snovir
+```
+
+Start a new Copilot CLI session so the hooks take effect. [Copilot CLI plugins](https://docs.github.com/en/copilot/how-tos/use-copilot-agents/use-plugins)
+
 If you previously configured Snovir hooks manually for the same agent, remove those registrations before enabling the plugin so each event is captured once.
 
 ## Install the Snovir CLI
@@ -60,9 +68,9 @@ The plugins need the `snovir` CLI on the agent's `PATH`. For details, see [docs/
 
 ## Verify capture
 
-Submit a test prompt in a new agent session and run `snovir list --json`. Check that the message appears once with the expected agent label and a model label when the client reports one. To check skill tracking, activate a skill in Claude Code, Devin, or Gemini CLI, or have Cursor, Antigravity, or Devin read a `SKILL.md` from a recognized skill directory. Refresh the desktop app's Skills view and check the count.
+Submit a test prompt in a new agent session and run `snovir list --json`. Check that the message appears once with the expected agent label and a model label when the client reports one. To check skill tracking, activate a skill in Claude Code, Devin, or Gemini CLI, or have Cursor, Antigravity, Copilot CLI, or Devin read a `SKILL.md` from a recognized skill directory. Refresh the desktop app's Skills view and check the count.
 
-Claude Code uses the selected session model across new and resumed sessions, records the turn's reported model on `Stop` when a session started without one, and requires version 2.1.251 or later to track model switches. Gemini CLI uses the first model reported for the prompt. Codex supplies the active model with the prompt, Antigravity reports the invocation model at the start of the turn, and Devin records the model when the hook payload supplies one. Skill counts depend on the hook events the client emits. For Grok Build, use the [manual hook configuration](https://github.com/snovir/snovir/blob/main/docs/hooks.md#grok-build).
+Claude Code uses the selected session model across new and resumed sessions, records the turn's reported model on `Stop` when a session started without one, and requires version 2.1.251 or later to track model switches. Gemini CLI uses the first model reported for the prompt. Codex supplies the active model with the prompt, Antigravity reports the invocation model at the start of the turn, and Copilot CLI and Devin record the model when the hook payload supplies one. Skill counts depend on the hook events the client emits. For Grok Build, use the [manual hook configuration](https://github.com/snovir/snovir/blob/main/docs/hooks.md#grok-build).
 
 ## Share the packages
 
@@ -71,6 +79,7 @@ Claude Code uses the selected session model across new and resumed sessions, rec
 - Gemini CLI users can install from a checkout. For GitHub Releases distribution, package the contents of `plugins/gemini` as a release asset with `gemini-extension.json` at the archive root. [Gemini CLI extension releases](https://geminicli.com/docs/extensions/releasing/)
 - Antigravity installs directly from the GitHub subdirectory URL or from a local checkout with `agy plugin install ./plugins/antigravity`. Validate changes with `agy plugin validate --strict ./plugins/antigravity`. [Build Antigravity plugins](https://antigravity.google/docs/build-plugins)
 - Devin installs directly from the `#plugins/devin` GitHub subdirectory or from a local checkout with `devin plugins install ./plugins/devin`. [Devin plugins](https://docs.devin.ai/cli/extensibility/plugins/overview)
+- GitHub Copilot CLI has a [`.github/plugin/marketplace.json`](.github/plugin/marketplace.json) catalog. From a local checkout, add the repository root with `copilot plugin marketplace add .` and install `snovir/snovir`. [Copilot CLI plugins](https://docs.github.com/en/copilot/how-tos/use-copilot-agents/use-plugins)
 
 For a self-contained, platform-specific package, place the target-matched CLI under the package's `bin/` directory and set the hook command to its quoted path. Use `${PLUGIN_ROOT}` for Codex, `${CLAUDE_PLUGIN_ROOT}` for Claude Code, `${CURSOR_PLUGIN_ROOT}` for Cursor, and `${extensionPath}` for Gemini CLI; Antigravity runs plugin hooks with the plugin root as the working directory, so use a relative `./bin/snovir` path (or `.\bin\snovir.exe` on Windows). Preserve the executable bit on Unix and use the `.exe` suffix and the host's command syntax on Windows.
 

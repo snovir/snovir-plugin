@@ -10,6 +10,7 @@ const hookOutput = {
   antigravity: '{}\n',
   claude: '',
   codex: '',
+  copilot: '',
   cursor: '{"continue":true}\n',
   devin: '',
   gemini: '{}\n',
@@ -47,6 +48,11 @@ function setup(t, client) {
       let command;
       if (client === 'cursor') {
         ({ command } = registration);
+      } else if (client === 'copilot') {
+        assert.equal(registration.type, 'command');
+        assert.equal(typeof registration.bash, 'string');
+        assert.equal(typeof registration.powershell, 'string');
+        command = process.platform === 'win32' ? registration.powershell : registration.bash;
       } else if (client === 'antigravity' && matcher === undefined) {
         assert.equal(registration.type, 'command');
         ({ command } = registration);
@@ -57,7 +63,9 @@ function setup(t, client) {
       }
       const input = client === 'antigravity'
         ? { hookEventName: event, ...payload }
-        : { hook_event_name: event, ...payload };
+        : client === 'copilot'
+          ? { ...payload }
+          : { hook_event_name: event, ...payload };
       const result = spawnSync(command, {
         ...options,
         shell: true,
@@ -330,4 +338,53 @@ test('Devin hooks capture prompts with optional model labels and count skill inv
   assert.ok(labels.get(prompt).includes('swe-1-6-fast'));
   assert.ok(labels.get('Devin without model').includes('devin'));
   assert.deepEqual(skills(), { 'invoke-fixture': 1, 'read-fixture': 1 });
+});
+
+test('Copilot hooks capture prompts with optional model labels and count skill reads', (t) => {
+  const { cwd, hook, prompts, skills } = setup(t, 'copilot');
+  const skill = installSkill(cwd, 'copilot', 'view-fixture');
+  const prompt = '  Copilot\nSample prompt\n';
+  hook('userPromptSubmitted', {
+    timestamp: 1711910400000,
+    cwd,
+    prompt,
+    model: 'claude-sonnet-4.5',
+  });
+  hook('userPromptSubmitted', {
+    timestamp: 1711910401000,
+    cwd,
+    prompt: 'Copilot without model',
+  });
+  hook('postToolUse', {
+    sessionId: 'copilot-session',
+    timestamp: 1711910402000,
+    cwd,
+    toolName: 'view',
+    toolArgs: { path: skill },
+    toolResult: { resultType: 'success', textResultForLlm: '# view-fixture\n' },
+  });
+  hook('postToolUse', {
+    sessionId: 'copilot-session',
+    timestamp: 1711910403000,
+    cwd,
+    toolName: 'view',
+    toolArgs: { path: skill },
+    toolResult: { resultType: 'failure', textResultForLlm: 'Permission denied' },
+  });
+  hook('postToolUse', {
+    sessionId: 'copilot-session',
+    timestamp: 1711910404000,
+    cwd,
+    toolName: 'view',
+    toolArgs: { path: join(cwd, 'other', 'SKILL.md') },
+    toolResult: { resultType: 'success', textResultForLlm: '# other\n' },
+  });
+
+  const entries = prompts();
+  const labels = new Map(entries.map(({ message, labels }) => [message, labels]));
+  assert.equal(entries.length, 2);
+  assert.ok(labels.get(prompt).includes('copilot'));
+  assert.ok(labels.get(prompt).includes('claude-sonnet-4.5'));
+  assert.ok(labels.get('Copilot without model').includes('copilot'));
+  assert.deepEqual(skills(), { 'view-fixture': 1 });
 });
